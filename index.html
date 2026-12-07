@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Cartão da peça</title>
+<style>
+  :root{--azul:#0B2545;--azul2:#1F4E79;--claro:#EEF3F9;--linha:#D9E2EC;--txt:#1B2733;--suave:#5B6B7A;
+        --verde:#1E7D4F;--ambar:#A96B00;--vermelho:#B3261E}
+  *{box-sizing:border-box}
+  body{margin:0;background:#F4F6F9;color:var(--txt);font:15px/1.45 -apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+  .topo{background:#fff;border-bottom:1px solid var(--linha);padding:14px 18px;display:flex;align-items:center;gap:12px}
+  .topo img{max-height:42px;max-width:150px;object-fit:contain}
+  .topo .emp{font-weight:700;color:var(--azul);font-size:16px;letter-spacing:.2px}
+  .topo .sub{color:var(--suave);font-size:12px}
+  main{max-width:640px;margin:0 auto;padding:16px 14px 40px}
+  .heroi{background:#fff;border:1px solid var(--linha);border-left:5px solid var(--azul2);border-radius:12px;padding:16px 18px;
+         box-shadow:0 1px 3px rgba(11,37,69,.06)}
+  .codigo{font-size:26px;font-weight:800;color:var(--azul);letter-spacing:.5px;word-break:break-word}
+  .desc{font-size:16px;margin-top:2px}
+  .selos{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+  .selo{border-radius:999px;padding:3px 11px;font-size:13px;font-weight:600;background:var(--claro);color:var(--azul2)}
+  .selo.ok{background:#E3F4EA;color:var(--verde)} .selo.trab{background:#FFF3DC;color:var(--ambar)}
+  .selo.obs{background:#FDE7E5;color:var(--vermelho)}
+  h2{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--suave);margin:22px 4px 8px}
+  .grade{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+  .tile,.cartao .val,.cartao .k{min-width:0}
+  .tile{background:#fff;border:1px solid var(--linha);border-radius:10px;padding:10px 12px}
+  .tile .r{font-size:11px;color:var(--suave);text-transform:uppercase;letter-spacing:.6px}
+  .tile .v{font-size:17px;font-weight:700;color:var(--azul);margin-top:2px;word-break:break-word}
+  .roteiro{display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:#fff;border:1px solid var(--linha);
+           border-radius:10px;padding:12px}
+  .etapa{display:flex;align-items:center;gap:6px;background:var(--claro);border-radius:8px;padding:6px 10px}
+  .etapa b{color:var(--azul);font-size:13px} .etapa span{font-size:13px}
+  .seta{color:#9AA8B6;font-size:16px}
+  .cartao{background:#fff;border:1px solid var(--linha);border-radius:10px;overflow:hidden}
+  .cartao div{display:flex;justify-content:space-between;gap:12px;padding:9px 12px;border-top:1px solid var(--linha)}
+  .cartao div:first-child{border-top:0}
+  .cartao .k{color:var(--suave)} .cartao .val{font-weight:600;text-align:right;word-break:break-word}
+  ol.notas{background:#fff;border:1px solid var(--linha);border-radius:10px;margin:0;padding:10px 14px 10px 34px}
+  ol.notas li{padding:5px 0;border-top:1px dashed var(--linha)} ol.notas li:first-child{border-top:0}
+  .arquivo{background:#fff;border:1px solid var(--linha);border-radius:10px;padding:10px 12px;
+           font:12px/1.4 Consolas,"SFMono-Regular",monospace;color:var(--suave);word-break:break-all}
+  .aviso{margin-top:18px;background:#FFF8E6;border:1px solid #F0D48A;border-radius:10px;padding:10px 12px;font-size:13px;color:#6B4800}
+  .acoes{display:flex;gap:8px;margin-top:14px}
+  .acoes button{flex:1;border:1px solid var(--azul2);background:#fff;color:var(--azul2);border-radius:8px;padding:10px;
+                font-weight:600;font-size:14px}
+  .acoes button.pri{background:var(--azul2);color:#fff}
+  footer{text-align:center;color:var(--suave);font-size:12px;margin-top:22px}
+  .vazio{text-align:center;padding:60px 20px;color:var(--suave)}
+  @media print{body{background:#fff}.acoes{display:none}.heroi,.tile,.cartao,.roteiro,ol.notas,.arquivo{box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="topo"><img id="logo" alt="" hidden><div><div class="emp" id="emp"></div><div class="sub">Cartão da peça · Vértice PDM</div></div></div>
+<main id="app"><div class="vazio">Carregando…</div></main>
+<script>
+const ETAPAS = {"CO": ["Corte", "✂️"], "LA": ["Corte a laser", "🔦"], "PL": ["Corte a plasma", "⚡"], "OX": ["Oxicorte", "🔥"], "GU": ["Guilhotina", "🔪"], "SE": ["Serra", "🪚"], "PU": ["Puncionadeira", "🔘"], "DO": ["Dobra", "📐"], "CA": ["Calandra", "🌀"], "ES": ["Estampagem / prensa", "🔨"], "HE": ["Helicoide", "🌪"], "DE": ["Desempeno", "📏"], "US": ["Usinagem", "🛠"], "TO": ["Torno", "⚙️"], "FR": ["Fresa", "🧩"], "CN": ["Centro de usinagem CNC", "🖥"], "FU": ["Furação", "🕳"], "RO": ["Roscamento (macho)", "🔩"], "MD": ["Mandrilhadora", "⭕"], "BR": ["Brochamento / rasgo de chaveta", "🔑"], "RE": ["Retífica", "💎"], "SO": ["Solda", "🔥"], "PO": ["Ponteamento", "📍"], "CL": ["Caldeiraria", "🏗"], "RV": ["Revestimento duro", "🛡"], "TT": ["Tratamento térmico", "🌡"], "TE": ["Têmpera", "🧊"], "CE": ["Cementação", "♨️"], "NI": ["Nitretação", "🧪"], "AT": ["Alívio de tensões", "📉"], "RB": ["Rebarbação / acabamento", "🪥"], "JA": ["Jateamento", "💨"], "PI": ["Pintura", "🎨"], "EP": ["Pintura eletrostática (pó)", "🖌"], "GA": ["Galvanização a fogo", "🧲"], "ZN": ["Zincagem eletrolítica", "🔷"], "OL": ["Oleamento / proteção", "🛢"], "PM": ["Pré-montagem", "🧪"], "MO": ["Montagem", "🔩"], "MF": ["Montagem final", "🏁"], "TS": ["Teste / ensaio", "🧯"], "IN": ["Inspeção / qualidade", "🔍"], "ID": ["Identificação / etiqueta", "🏷"], "EM": ["Embalagem", "📦"], "EX": ["Expedição", "🚚"], "CB": ["Comprar (item comercial)", "🛒"], "TC": ["Serviço terceirizado", "🤝"], "AL": ["Almoxarifado", "🗄"]};
+const LOGO = "";
+const EMPRESA = "";
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+async function ler(){
+  const h = decodeURIComponent(location.hash.slice(1));
+  if(!h) return null;
+  let b = h.slice(1).replace(/-/g,"+").replace(/_/g,"/"); b += "=".repeat((4 - b.length % 4) % 4);
+  const bytes = Uint8Array.from(atob(b), c => c.charCodeAt(0));
+  if(h[0] === "1"){
+    const ds = new DecompressionStream("deflate-raw");
+    return JSON.parse(await new Response(new Blob([bytes]).stream().pipeThrough(ds)).text());
+  }
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+function selo(txt, cls){ return txt ? `<span class="selo ${cls||""}">${esc(txt)}</span>` : ""; }
+function classeEstado(s){
+  s = (s||"").toLowerCase();
+  if(/libera|aprova|produ/.test(s)) return "ok";
+  if(/obsol|cancel|reprov/.test(s)) return "obs";
+  return s ? "trab" : "";
+}
+function tile(r, v){ return v ? `<div class="tile"><div class="r">${esc(r)}</div><div class="v">${esc(v)}</div></div>` : ""; }
+
+async function montar(){
+  const app = document.getElementById("app");
+  let d;
+  try { d = await ler(); } catch(e){ d = undefined; }
+  const emp = (d && d.e) || EMPRESA;
+  document.getElementById("emp").textContent = emp || "Vértice PDM";
+  if(LOGO){ const l = document.getElementById("logo"); l.src = LOGO; l.hidden = false; }
+  if(!d){ app.innerHTML = `<div class="vazio">Escaneie o QR code de um desenho para ver o cartão da peça.</div>`; return; }
+  document.title = (d.c || d.d || "Peça") + " · Cartão";
+  let html = `<section class="heroi"><div class="codigo">${esc(d.c || "—")}</div>
+    <div class="desc">${esc(d.d || "")}</div><div class="selos">
+    ${selo(d.r ? "Rev. " + d.r : "")}${selo(d.v ? "Versão " + d.v : "")}${selo(d.s, classeEstado(d.s))}</div></section>`;
+  const tiles = tile("Material", d.m) + tile("Espessura", d.t ? d.t + " mm" : "") + tile("Peso", d.p ? d.p + " kg" : "")
+              + tile("Quantidade", d.q && d.q !== "0" ? d.q : "") + tile("Acabamento", d.a) + tile("Projetista", d.pj);
+  if(tiles) html += `<h2>Fabricação</h2><div class="grade">${tiles}</div>`;
+  if(d.ro){
+    const cods = d.ro.split(/[^A-Za-z]+/).filter(Boolean).map(c => c.toUpperCase());
+    html += `<h2>Roteiro de fabricação</h2><div class="roteiro">` + cods.map((c, i) => {
+      const e = ETAPAS[c] || [c, ""];
+      return (i ? `<span class="seta">›</span>` : "") + `<div class="etapa">${e[1] ? `<span>${e[1]}</span>` : ""}<b>${esc(c)}</b><span>${esc(e[0])}</span></div>`;
+    }).join("") + `</div>`;
+  }
+  if(d.n && d.n.length) html += `<h2>Notas técnicas</h2><ol class="notas">${d.n.map(n => `<li>${esc(n)}</li>`).join("")}</ol>`;
+  if(d.x && d.x.length) html += `<h2>Cartão de dados</h2><div class="cartao">${d.x.map(([k, v]) => `<div><span class="k">${esc(k)}</span><span class="val">${esc(v)}</span></div>`).join("")}</div>`;
+  if(d.f) html += `<h2>Arquivo do desenho</h2><div class="arquivo">${esc(d.f)}</div>`;
+  html += `<div class="aviso">⚠ Confira no Vértice se esta ainda é a revisão atual antes de fabricar.</div>
+    <div class="acoes"><button class="pri" id="bCopiar">Copiar código</button><button id="bComp">Compartilhar</button></div>
+    <footer>${esc(d.g || "")}${d.cp ? "<br>Criado por " + esc(d.cp) : ""}</footer>`;
+  app.innerHTML = html;
+  document.getElementById("bCopiar").onclick = async e => {
+    try { await navigator.clipboard.writeText(d.c || ""); e.target.textContent = "Copiado ✔"; } catch(_){} };
+  const bc = document.getElementById("bComp");
+  if(navigator.share) bc.onclick = () => navigator.share({title: d.c || "Peça", url: location.href}).catch(() => {});
+  else bc.hidden = true;
+}
+montar();
+window.addEventListener("hashchange", montar);
+</script>
+</body>
+</html>
