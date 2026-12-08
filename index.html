@@ -140,6 +140,7 @@ const IC = {
   esp:'<path d="M4 8h16M4 16h16"/><path d="M12 3v3M12 18v3M10 5l2-2 2 2M10 19l2 2 2-2"/>',
   peso:'<path d="M6 8h12l2 12H4z"/><circle cx="12" cy="5.5" r="2.5"/>',
   qtd:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+  tol:'<rect x="2.5" y="8" width="19" height="8" rx="1.5"/><path d="M6 8v3M9.5 8v2M13 8v3M16.5 8v2"/>',
   acab:'<path d="M14 4l6 6-8 8H6v-6z"/><path d="M4 20h7"/>',
   proj:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'
 };
@@ -155,6 +156,7 @@ async function ler(){
   }
   return JSON.parse(new TextDecoder().decode(bytes));
 }
+const comMm = t => String(t).replace(/(ISO\s*2768-[fmcv]K?)(?![\w-])(?!\s*·\s*mm)/gi, "$1 · mm");
 function classeEstado(s){
   s = (s||"").toLowerCase();
   if(/libera|aprova|produ/.test(s)) return "ok";
@@ -194,7 +196,7 @@ async function montar(){
     <div class="status">${st("Revisão", d.r)}${st("Versão", d.v)}${st("Estado", d.s, estado)}</div></section>`;
 
   const tiles = tile("mat", "Material", d.m) + tile("esp", "Espessura", d.t, "mm") + tile("peso", "Peso", d.p, "kg")
-              + tile("acab", "Acabamento", d.a) + tile("proj", "Projetista", d.pj);
+              + tile("tol", "Tolerância geral", d.tg) + tile("acab", "Acabamento", d.a) + tile("proj", "Projetista", d.pj);
   if(tiles) html += sec("Especificação", `<div class="grade">${tiles}</div>`);
 
   if(d.ro){
@@ -205,7 +207,7 @@ async function montar(){
         <div class="nome">${esc(e[0])}</div></div><span class="cod">${esc(c)}</span></div>`;
     }).join("") + `</div>`, cods.length + (cods.length > 1 ? " etapas" : " etapa"));
   }
-  if(d.n && d.n.length) html += sec("Notas técnicas", `<ol class="notas">${d.n.map(n => `<li><span>${esc(n)}</span></li>`).join("")}</ol>`, d.n.length);
+  if(d.n && d.n.length) html += sec("Notas técnicas", `<ol class="notas">${d.n.map(n => `<li><span>${esc(comMm(n))}</span></li>`).join("")}</ol>`, d.n.length);
   if(d.x && d.x.length) html += sec("Dados do cartão",
     `<div class="dados">${d.x.map(([k, v]) => `<div><span class="k">${esc(k)}</span><span class="val">${esc(v)}</span></div>`).join("")}</div>`);
   if(d.f) html += sec("Arquivo do desenho", `<div class="arquivo"><i>›</i><span>${esc(d.f)}</span></div>`);
