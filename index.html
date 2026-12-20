@@ -188,6 +188,74 @@ function tile(ic, r, v, un){
 let atraso = 0;
 const sec = (titulo, corpo, n, g) => `<section class="anim secg" data-g="${g || "mais"}" style="animation-delay:${atraso += 90}ms"><h2>${titulo}${n ? ` <em>${n}</em>` : ""}</h2>${corpo}</section>`;
 
+// ---- v.221: gerar IMAGEM (PNG) do cartão, desenhada na hora no próprio celular (offline) ----
+function _rr(ctx, x, y, w, h, r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function _wrap(ctx, t, maxw){ const ws = String(t).split(/\s+/); const ls = []; let cur = "";
+  for(const w of ws){ const tt = cur ? cur+" "+w : w; if(ctx.measureText(tt).width > maxw && cur){ ls.push(cur); cur = w; } else cur = tt; }
+  if(cur) ls.push(cur); return ls; }
+
+async function imagemCartao(d){
+  const S = 2, W = 720, P = 34, CW = W - P*2;
+  const cv = document.createElement("canvas"); const ctx = cv.getContext("2d");
+  const F = (sz, w) => `${w||400} ${sz}px "Segoe UI",Roboto,Arial,sans-serif`;
+  const MO = (sz, w) => `${w||700} ${sz}px "Cascadia Code","SF Mono",Consolas,monospace`;
+  const campos = []; const add = (k, v) => { if(v) campos.push([k, String(v)]); };
+  add("Material", d.m); if(d.t) add("Espessura", d.t+" mm"); if(d.p) add("Peso", d.p+" kg");
+  (Array.isArray(d.x)?d.x:[]).filter(([k]) => /compr|largu|altura|di[aâ]met|medida|dimens/i.test(k)).forEach(([k,v]) => add(k, v));
+  add("Tolerância geral", d.tg); add("Acabamento", d.a); add("Projetista", d.pj);
+  if(d.q && d.q !== "0") add("Quantidade", d.q+" pç");
+  const rot = d.ro ? d.ro.split(/[^A-Za-z]+/).filter(Boolean).map(c => c.toUpperCase()) : [];
+  let img = null;
+  if(d.im){ img = new Image(); try{ await new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = d.im; }); }catch(_){ img = null; } }
+  function render(medir){
+    let y = P; ctx.textBaseline = "top";
+    if(!medir){ const g = ctx.createLinearGradient(0,0,W,cv.height/S); g.addColorStop(0,"#0A1A32"); g.addColorStop(1,"#060E1A");
+      ctx.fillStyle = g; ctx.fillRect(0,0,W,cv.height/S); }
+    if(!medir){ ctx.fillStyle = "#22D3EE"; ctx.font = F(13,700); ctx.fillText((d.e||EMPRESA||"Vértice PDM").toUpperCase(), P, y); } y += 22;
+    if(!medir){ ctx.fillStyle = "#62789A"; ctx.font = F(12,600); ctx.fillText("CARTÃO DIGITAL DA PEÇA · VÉRTICE PDM", P, y); } y += 30;
+    ctx.font = MO(40,800); for(const l of _wrap(ctx, d.c || "—", CW)){ if(!medir){ ctx.fillStyle = "#DCEBFF"; ctx.fillText(l, P, y); } y += 46; }
+    if(d.d){ ctx.font = F(18,500); for(const l of _wrap(ctx, d.d, CW)){ if(!medir){ ctx.fillStyle = "#C9D7EA"; ctx.fillText(l, P, y); } y += 26; } }
+    y += 10;
+    const chips = []; if(d.r) chips.push("Rev "+d.r); if(d.v) chips.push("Versão "+d.v); if(d.s) chips.push(d.s);
+    if(chips.length){ ctx.font = F(13,700); let cx = P; const ch = 30;
+      for(const c of chips){ const w = ctx.measureText(c).width + 26;
+        if(!medir){ ctx.fillStyle = "rgba(255,255,255,.06)"; _rr(ctx,cx,y,w,ch,14); ctx.fill();
+          ctx.strokeStyle = "rgba(148,178,220,.28)"; ctx.lineWidth = 1; ctx.stroke(); ctx.fillStyle = "#AFC2DC"; ctx.fillText(c, cx+13, y+7); }
+        cx += w + 8; } y += ch + 16; }
+    if(!medir){ ctx.strokeStyle = "rgba(148,178,220,.18)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(P,y); ctx.lineTo(W-P,y); ctx.stroke(); } y += 18;
+    for(const [k, v] of campos){
+      if(!medir){ ctx.fillStyle = "#62789A"; ctx.font = F(11,700); ctx.fillText(k.toUpperCase(), P, y); } y += 16;
+      ctx.font = F(17,650); for(const l of _wrap(ctx, v, CW)){ if(!medir){ ctx.fillStyle = "#E8F0FA"; ctx.fillText(l, P, y); } y += 23; } y += 9; }
+    if(rot.length){
+      if(!medir){ ctx.fillStyle = "#62789A"; ctx.font = F(11,700); ctx.fillText("ROTEIRO DE FABRICAÇÃO", P, y); } y += 18;
+      ctx.font = MO(16,700); for(const l of _wrap(ctx, rot.join("  ›  "), CW)){ if(!medir){ ctx.fillStyle = "#22D3EE"; ctx.fillText(l, P, y); } y += 23; } y += 9; }
+    if(img){ const iw = Math.min(CW, 280); const ih = img.height*(iw/img.width);
+      if(!medir){ ctx.fillStyle = "#fff"; _rr(ctx,P,y,iw+12,ih+12,12); ctx.fill(); ctx.drawImage(img, P+6, y+6, iw, ih); } y += ih + 12 + 12; }
+    y += 6; ctx.font = F(11,500);
+    for(const l of _wrap(ctx, (d.g||"") + "  ·  gerado pelo Vértice PDM", CW)){ if(!medir){ ctx.fillStyle = "#62789A"; ctx.fillText(l, P, y); } y += 16; }
+    return y + P;
+  }
+  const H = render(true); cv.width = W*S; cv.height = H*S; ctx.scale(S,S); render(false); return cv;
+}
+async function salvarImagem(d, btn){
+  const rot0 = btn.textContent; btn.textContent = "Gerando…";
+  try{
+    const cv = await imagemCartao(d);
+    cv.toBlob(async blob => {
+      if(!blob){ btn.textContent = "Erro"; return; }
+      const nome = String(d.c || "peca").replace(/[^\w.-]+/g, "_") + ".png";
+      const file = new File([blob], nome, {type: "image/png"});
+      if(navigator.canShare && navigator.canShare({files: [file]})){
+        try{ await navigator.share({files: [file], title: d.c || "Cartão da peça"}); btn.textContent = rot0; return; }catch(_){}
+      }
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nome;
+      document.body.appendChild(a); a.click(); a.remove();
+      btn.textContent = "Salvo ✔"; setTimeout(() => btn.textContent = rot0, 1600);
+    }, "image/png");
+  }catch(e){ btn.textContent = "Erro"; setTimeout(() => btn.textContent = rot0, 1600); }
+}
+
 async function montar(){
   const app = document.getElementById("app");
   let d;
@@ -253,7 +321,7 @@ async function montar(){
   if(d.k) rodape += `<div class="mais anim" style="animation-delay:${atraso += 90}ms">+ ${d.k} ${d.k > 1 ? "informações não couberam" : "informação não coube"} no QR code — veja a ficha completa no Vértice.</div>`;
   rodape += `<div class="aviso anim" style="animation-delay:${atraso += 90}ms"><span>⚠</span><span>Antes de fabricar, confira no Vértice se esta ainda é a revisão atual.</span></div>
     <footer>${esc(d.g || "")}${d.cp ? "<br>Criado por " + esc(d.cp) : ""}<br><b>Os dados vêm do próprio QR code: nada é enviado à internet.</b></footer>
-    <div class="barra"><div><button class="pri" id="bCopiar">Copiar código</button><button id="bComp">Compartilhar</button></div></div>`;
+    <div class="barra"><div><button class="pri" id="bImg">🖼️ Imagem</button><button id="bCopiar">Copiar</button><button id="bComp">Enviar</button></div></div>`;
 
   app.innerHTML = heroi + abas + secoes + rodape;
 
@@ -270,6 +338,7 @@ async function montar(){
   document.getElementById("bComp").onclick = async e => {
     if(navigator.share){ navigator.share({title: d.c || "Peça", url: location.href}).catch(() => {}); return; }
     try { await navigator.clipboard.writeText(location.href); e.target.textContent = "Link copiado ✔"; } catch(_){} };
+  document.getElementById("bImg").onclick = e => salvarImagem(d, e.currentTarget);
 }
 montar();
 window.addEventListener("hashchange", montar);
