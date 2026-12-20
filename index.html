@@ -130,6 +130,11 @@
   .aba.on{color:#041020;border-color:transparent;background:linear-gradient(135deg,var(--a3),var(--a1));
           box-shadow:0 10px 26px -12px rgba(34,211,238,.8)}
   .secg.off{display:none}
+  .pfoto{display:flex;flex-direction:column;align-items:center;gap:10px;background:var(--vidro);border:1px solid var(--borda);
+         border-radius:18px;padding:18px}
+  .pfoto img{width:min(240px,70%);max-width:240px;height:auto;border-radius:14px;image-rendering:auto;
+         background:#fff;padding:6px;box-shadow:0 10px 28px -12px rgba(0,0,0,.7)}
+  .pfoto-obs{font-size:12px;color:var(--fraco)}
   @media (prefers-reduced-motion:reduce){*{animation:none!important}.anim{opacity:1;transform:none}.brilho{display:none}}
   @media (max-width:360px){.codigo{font-size:28px}.grade{grid-template-columns:1fr}}
   @media print{*{background:transparent!important;color:#000!important;-webkit-text-fill-color:#000!important;box-shadow:none!important}
@@ -229,6 +234,8 @@ async function montar(){
         <div class="nome">${esc(e[0])}</div></div><span class="cod">${esc(c)}</span></div>`;
     }).join("") + `</div>`, cods.length + (cods.length > 1 ? " etapas" : " etapa"), "roteiro");
   }
+  // 🖼️ Imagem
+  if(d.im) secoes += sec("Imagem da peça", `<div class="pfoto"><img src="${d.im}" alt="Foto da peça"><span class="pfoto-obs">Imagem reduzida (vai dentro do QR)</span></div>`, "", "imagem");
   // 📋 Notas & dados
   if(d.n && d.n.length) secoes += sec("Notas técnicas", `<ol class="notas">${d.n.map(n => `<li><span>${esc(comMm(n))}</span></li>`).join("")}</ol>`, d.n.length, "mais");
   if(restoExtras.length) secoes += sec("Dados do cartão",
@@ -236,7 +243,7 @@ async function montar(){
   if(d.f) secoes += sec("Arquivo do desenho", `<div class="arquivo"><i>›</i><span>${esc(d.f)}</span></div>`, "", "mais");
 
   // sub-abas — só aparecem os grupos que têm conteúdo
-  const GRUPOS = [["param", "⚙️ Parâmetros"], ["medidas", "📐 Medidas"], ["roteiro", "🧭 Roteiro"], ["mais", "📋 Notas & dados"]];
+  const GRUPOS = [["param", "⚙️ Parâmetros"], ["medidas", "📐 Medidas"], ["roteiro", "🧭 Roteiro"], ["imagem", "🖼️ Imagem"], ["mais", "📋 Notas & dados"]];
   const existentes = GRUPOS.filter(([g]) => secoes.includes(`data-g="${g}"`));
   const abas = existentes.length > 1
     ? `<div class="abas">${existentes.map(([g, rot], i) => `<button class="aba${i ? "" : " on"}" data-aba="${g}">${rot}</button>`).join("")}</div>`
