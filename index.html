@@ -148,7 +148,7 @@
 </head>
 <body>
 <header class="topo"><div id="marca"></div><div><div class="emp" id="emp"></div>
-  <div class="sub"><span class="vivo"></span>Cartão digital da peça · Vértice PDM</div></div></header>
+  <div class="sub"><span class="vivo"></span>Cartão digital da peça</div></div></header>
 <main id="app"><div class="vazio">Carregando…</div></main>
 <script>
 const ETAPAS = {"CO": ["Corte", "✂️"], "LA": ["Corte a laser", "🔦"], "PL": ["Corte a plasma", "⚡"], "OX": ["Oxicorte", "🔥"], "GU": ["Guilhotina", "🔪"], "SE": ["Serra", "🪚"], "PU": ["Puncionadeira", "🔘"], "DO": ["Dobra", "📐"], "CA": ["Calandra", "🌀"], "ES": ["Estampagem / prensa", "🔨"], "HE": ["Helicoide", "🌪"], "DE": ["Desempeno", "📏"], "US": ["Usinagem", "🛠"], "TO": ["Torno", "⚙️"], "FR": ["Fresa", "🧩"], "CN": ["Centro de usinagem CNC", "🖥"], "FU": ["Furação", "🕳"], "RO": ["Roscamento (macho)", "🔩"], "MD": ["Mandrilhadora", "⭕"], "BR": ["Brochamento / rasgo de chaveta", "🔑"], "RE": ["Retífica", "💎"], "SO": ["Solda", "🔥"], "PO": ["Ponteamento", "📍"], "CL": ["Caldeiraria", "🏗"], "RV": ["Revestimento duro", "🛡"], "TT": ["Tratamento térmico", "🌡"], "TE": ["Têmpera", "🧊"], "CE": ["Cementação", "♨️"], "NI": ["Nitretação", "🧪"], "AT": ["Alívio de tensões", "📉"], "RB": ["Rebarbação / acabamento", "🪥"], "JA": ["Jateamento", "💨"], "PI": ["Pintura", "🎨"], "EP": ["Pintura eletrostática (pó)", "🖌"], "GA": ["Galvanização a fogo", "🧲"], "ZN": ["Zincagem eletrolítica", "🔷"], "OL": ["Oleamento / proteção", "🛢"], "PM": ["Pré-montagem", "🧪"], "MO": ["Montagem", "🔩"], "MF": ["Montagem final", "🏁"], "TS": ["Teste / ensaio", "🧯"], "IN": ["Inspeção / qualidade", "🔍"], "ID": ["Identificação / etiqueta", "🏷"], "EM": ["Embalagem", "📦"], "EX": ["Expedição", "🚚"], "CB": ["Comprar (item comercial)", "🛒"], "TC": ["Serviço terceirizado", "🤝"], "AL": ["Almoxarifado", "🗄"]};
@@ -218,7 +218,7 @@ async function imagemCartao(d){
     let y = P; ctx.textBaseline = "top";
     if(!medir){ const g = ctx.createLinearGradient(0,0,W,cv.height/S); g.addColorStop(0,"#0A1A32"); g.addColorStop(1,"#060E1A");
       ctx.fillStyle = g; ctx.fillRect(0,0,W,cv.height/S); }
-    if(!medir){ ctx.fillStyle = "#22D3EE"; ctx.font = F(13,700); ctx.fillText((d.e||EMPRESA||"Vértice PDM").toUpperCase(), P, y); } y += 22;
+    if(!medir){ ctx.fillStyle = "#22D3EE"; ctx.font = F(13,700); ctx.fillText("VÉRTICE PDM", P, y); } y += 22;
     if(!medir){ ctx.fillStyle = "#62789A"; ctx.font = F(12,600); ctx.fillText("CARTÃO DIGITAL DA PEÇA · VÉRTICE PDM", P, y); } y += 30;
     ctx.font = MO(40,800); for(const l of _wrap(ctx, d.c || "—", CW)){ if(!medir){ ctx.fillStyle = "#DCEBFF"; ctx.fillText(l, P, y); } y += 46; }
     if(d.d){ ctx.font = F(18,500); for(const l of _wrap(ctx, d.d, CW)){ if(!medir){ ctx.fillStyle = "#C9D7EA"; ctx.fillText(l, P, y); } y += 26; } }
@@ -266,7 +266,7 @@ async function montar(){
   const app = document.getElementById("app");
   let d;
   try { d = await ler(); } catch(e){ d = undefined; }
-  const emp = (d && d.e) || EMPRESA || "Vértice PDM";
+  const emp = "Vértice PDM";   // v.227: o app/cartão é sempre Vértice PDM (não mostra o nome da empresa)
   document.getElementById("emp").textContent = emp;
   document.getElementById("marca").innerHTML = LOGO ? `<div class="logo"><img src="${LOGO}" alt=""></div>`
     : `<div class="marca">${esc(emp.trim().charAt(0).toUpperCase() || "V")}</div>`;
